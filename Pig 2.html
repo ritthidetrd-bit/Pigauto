@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Piñata Wins - HTML5 Slot</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Prompt:wght@400;600;700&display=swap');
+
+  :root {
+    --gold: #ffd700;
+    --pink: #ff2a85;
+    --cyan: #00f0ff;
+    --green: #00e676;
+  }
+
+  * { box-sizing: border-box; user-select: none; }
+  body {
+    margin: 0;
+    padding: 0;
+    background: url('EN/Promotion Pack/Background/pinata-wins_background1.jpg') center/cover no-repeat fixed,
+                radial-gradient(circle at top, #4a154b, #140726);
+    color: #fff;
+    font-family: 'Prompt', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  #game-container {
+    width: 100%;
+    max-width: 440px;
+    height: 100vh;
+    max-height: 860px;
+    background: url('EN/Promotion Pack/Background/pinata-wins_background2.jpg') center/cover no-repeat,
+                linear-gradient(180deg, #ff7b00 0%, #ffb703 22%, #240046 25%, #10002b 100%);
+    border-radius: 20px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.85);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+    border: 3px solid #f77f00;
+  }
+
+  /* Splash Screen */
+  #splash-screen {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    background: url('EN/Promotion Pack/Background/pinata-wins_background3.png') center/cover no-repeat,
+                linear-gradient(180deg, #ff9e00, #5a189a);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28px 20px;
+    transition: opacity 0.45s ease, visibility 0.45s ease;
+  }
+  #splash-screen.fade-out {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .splash-logo {
+    max-width: 280px;
+    max-height: 130px;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 14px rgba(0,0,0,0.5));
+  }
+  .splash-char {
+    max-height: 310px;
+    max-width: 90%;
+    object-fit: contain;
+    filter: drop-shadow(0 10px 18px rgba(0,0,0,0.55));
+  }
+  .splash-btn {
+    background: linear-gradient(180deg, #00e676, #009e49);
+    border: 3px solid #fff;
+    color: #fff;
+    font-family: 'Fredoka One', cursive;
+    font-size: 22px;
+    padding: 10px 36px;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #005b2b;
+  }
+
+  /* Bunting Flags Decoration */
+  .bunting {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 24px;
+    background: repeating-linear-gradient(
+      90deg,
+      #ff0055 0px, #ff0055 20px,
+      #00e5ff 20px, #00e5ff 40px,
+      #ffea00 40px, #ffea00 60px,
+      #00e676 60px, #00e676 80px
+    );
+    clip-path: polygon(0 0, 100% 0, 100% 40%, 95% 100%, 90% 40%, 85% 100%, 80% 40%, 75% 100%, 70% 40%, 65% 100%, 60% 40%, 55% 100%, 50% 40%, 45% 100%, 40% 40%, 35% 100%, 30% 40%, 25% 100%, 20% 40%, 15% 100%, 10% 40%, 5% 100%, 0 40%);
+    z-index: 2;
+  }
+
+  /* Top Piñata Area */
+  #top-area {
+    height: 24%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding-top: 15px;
+  }
+
+  .pinata-box {
+    position: relative;
+    text-align: center;
+    animation: swing 3s ease-in-out infinite;
+    transform-origin: top center;
+  }
+
+  @keyframes swing {
+    0%, 100% { transform: rotate(-4deg); }
+    50% { transform: rotate(4deg); }
+  }
+
+  .pinata-char-img {
+    height: 112px;
+    width: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 10px rgba(0,0,0,0.45));
+  }
+
+  .multiplier-badge {
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, #fff700, #ff8800);
+    color: #3a0ca3;
+    font-family: 'Fredoka One', cursive;
+    font-size: 26px;
+    padding: 2px 18px;
+    border-radius: 30px;
+    border: 3px solid #fff;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+    white-space: nowrap;
+    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    z-index: 4;
+  }
+
+  .multiplier-badge.pop {
+    transform: translateX(-50%) scale(1.3);
+  }
+
+  .fs-banner {
+    position: absolute;
+    top: 26px;
+    right: 12px;
+    background: rgba(0,0,0,0.7);
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    padding: 4px 10px;
+    font-size: 13px;
+    font-weight: bold;
+    color: var(--gold);
+    display: none;
+    z-index: 5;
+  }
+
+  /* Slot Reels Grid */
+  #reels-wrapper {
+    padding: 8px;
+    background: linear-gradient(180deg, rgba(90,24,154,0.9), rgba(60,9,108,0.92));
+    margin: 0 10px;
+    border-radius: 16px;
+    border: 4px solid #ff9e00;
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.8), 0 6px 15px rgba(0,0,0,0.5);
+    position: relative;
+  }
+
+  #grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 6px;
+    height: 270px;
+  }
+
+  .cell {
+    background: rgba(20, 5, 40, 0.72);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    border: 2px solid rgba(255,255,255,0.08);
+    transition: transform 0.2s, opacity 0.2s;
+    overflow: hidden;
+  }
+
+  .cell.gold-frame {
+    background: url('EN/Promotion Pack/Symbols/pinata-wins_symbol_s_frame_bg.png') center/cover no-repeat,
+                linear-gradient(135deg, rgba(255,215,0,0.35), rgba(255,140,0,0.25));
+    border: 3px solid #ffd700;
+    box-shadow: inset 0 0 12px #ffd700, 0 0 8px rgba(255,215,0,0.6);
+  }
+
+  .gold-overlay-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .cell.win-highlight {
+    animation: pulseWin 0.5s infinite alternate;
+    border-color: #00f0ff;
+    box-shadow: 0 0 15px #00f0ff;
+    z-index: 3;
+  }
+
+  @keyframes pulseWin {
+    from { transform: scale(1); }
+    to { transform: scale(1.08); }
+  }
+
+  .cell.explode {
+    transform: scale(0);
+    opacity: 0;
+  }
+
+  .sym-img {
+    width: 82%;
+    height: 82%;
+    object-fit: contain;
+    position: relative;
+    z-index: 1;
+    filter: drop-shadow(0 3px 4px rgba(0,0,0,0.5));
+  }
+
+  .symbol-emoji {
+    font-size: 36px;
+    line-height: 1;
+    position: relative;
+    z-index: 1;
+  }
+
+  .symbol-card {
+    font-family: 'Fredoka One', cursive;
+    font-size: 30px;
+    width: 48px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    position: relative;
+    z-index: 1;
+    border: 2px dashed rgba(255,255,255,0.4);
+  }
+  .sym-A { background: #d62828; color: #ffccd5; }
+  .sym-K { background: #2a9d8f; color: #d8f3dc; }
+  .sym-Q { background: #3a86ff; color: #caf0f8; }
+  .sym-J { background: #8338ec; color: #f3d5ff; }
+
+  .cell-mult {
+    position: absolute;
+    bottom: 2px;
+    background: linear-gradient(90deg, #ff0055, #ff7b00);
+    color: #fff;
+    font-family: 'Fredoka One', cursive;
+    font-size: 13px;
+    padding: 0 6px;
+    border-radius: 10px;
+    border: 1.5px solid #fff;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.7);
+    z-index: 4;
+  }
+
+  /* Info Ticker */
+  #ticker {
+    margin: 6px 12px;
+    background: linear-gradient(90deg, #0077b6, #00b4d8, #0077b6);
+    border: 2px solid #90e0ef;
+    border-radius: 12px;
+    padding: 6px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 15px;
+    color: #fff;
+    text-shadow: 0 2px 3px rgba(0,0,0,0.5);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+  }
+
+  /* Feature Buy & Stats */
+  .middle-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 14px;
+    gap: 8px;
+  }
+
+  #btn-buy-feature {
+    background: linear-gradient(180deg, #ffbe0b, #fb5607);
+    border: 2px solid #fff;
+    color: #fff;
+    font-family: 'Fredoka One', cursive;
+    font-size: 14px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #9b2226;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+  }
+  #btn-buy-feature:active { transform: translateY(2px); box-shadow: 0 2px 0 #9b2226; }
+  #btn-buy-feature:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  #btn-paytable {
+    background: rgba(0,0,0,0.55);
+    border: 1px solid rgba(255,255,255,0.45);
+    color: #fff;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  /* Wallet / Bet / Win Bar */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    padding: 6px 12px;
+  }
+
+  .stat-box {
+    background: rgba(0, 0, 0, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 10px;
+    padding: 4px 8px;
+    text-align: center;
+  }
+  .stat-label { font-size: 10px; color: #ccc; text-transform: uppercase; }
+  .stat-val { font-size: 14px; font-weight: 700; color: #ffd700; }
+
+  /* Bottom Controls */
+  .controls {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 8px 16px 18px;
+  }
+
+  .ctrl-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.5);
+    border: 2px solid rgba(255,255,255,0.35);
+    color: #fff;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .ctrl-btn span { font-size: 8px; margin-top: -2px; }
+  .ctrl-btn.active { background: #ff9e00; color: #000; border-color: #fff; }
+
+  #btn-spin {
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #7209b7, #3a0ca3);
+    border: 5px solid #ffd700;
+    color: #ffd700;
+    font-size: 32px;
+    cursor: pointer;
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+    transition: transform 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #btn-spin:active { transform: scale(0.92); }
+  #btn-spin:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  /* Modals */
+  .modal-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(10, 0, 25, 0.88);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .modal-card {
+    background: linear-gradient(180deg, #5a189a, #240046);
+    border: 3px solid #ffd700;
+    border-radius: 20px;
+    padding: 24px;
+    width: 90%;
+    max-width: 360px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+  }
+
+  .modal-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 28px;
+    color: #ffd700;
+    margin: 0 0 10px;
+    text-shadow: 0 3px 0 #9b2226;
+  }
+
+  .modal-btn {
+    background: linear-gradient(180deg, #00e676, #00a152);
+    border: 2px solid #fff;
+    color: #fff;
+    font-family: 'Fredoka One', cursive;
+    font-size: 18px;
+    padding: 10px 28px;
+    border-radius: 25px;
+    cursor: pointer;
+    margin-top: 15px;
+  }
+  .modal-btn.cancel { background: linear-gradient(180deg, #ff1744, #b00020); margin-right: 10px; }
+
+  .paytable-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    text-align: left;
+    font-size: 12px;
+    max-height: 320px;
+    overflow-y: auto;
+    margin-top: 10px;
+  }
+  .pt-item {
+    background: rgba(0,0,0,0.4);
+    padding: 6px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div id="game-container">
+  <!-- Splash Screen -->
+  <div id="splash-screen">
+    <img class="splash-logo" src="EN/Promotion Pack/Logotype Multilanguage/pinata-wins_logo_th.png"
+         onerror="this.onerror=null; this.src='EN/Promotion Pack/Logotype/pinata-wins_logo_en.png'; this.onerror=function(){this.style.display='none'};" alt="Piñata Wins">
+    <img class="splash-char" src="EN/Promotion Pack/Characters/pinata-wins_character.png"
+         onerror="this.style.display='none'" alt="Character">
+    <button class="splash-btn" id="btn-start-game">เริ่มเล่นเกม</button>
+  </div>
+
+  <div class="bunting"></div>
+
+  <!-- Top Piñata & Multiplier -->
+  <div id="top-area">
+    <div class="fs-banner" id="fs-banner">FREE SPINS: <span id="fs-count">15</span></div>
+    <div class="pinata-box">
+      <img id="pinata-img" class="pinata-char-img" src="EN/Promotion Pack/Characters/pinata-wins_character2.png"
+           onerror="this.style.display='none'; document.getElementById('pinata-fallback').style.display='block';" alt="Piñata">
+      <div id="pinata-fallback" style="display:none; font-size:68px;">🦙</div>
+      <div class="multiplier-badge" id="total-mult-badge">x1</div>
+    </div>
+  </div>
+
+  <!-- 5x3 Reels -->
+  <div id="reels-wrapper">
+    <div id="grid"></div>
+  </div>
+
+  <!-- Win / Info Ticker -->
+  <div id="ticker">ชนะสูงสุดถึง x5000!</div>
+
+  <!-- Feature Buy & Info -->
+  <div class="middle-bar">
+    <button id="btn-buy-feature">⚡ ซื้อฟรีสปิน (<span id="buy-cost">150.00</span>)</button>
+    <button id="btn-paytable" title="ตารางการจ่ายเงิน">i</button>
+  </div>
+
+  <!-- Wallet / Bet / Win -->
+  <div class="stats-bar">
+    <div class="stat-box">
+      <div class="stat-label">เครดิต (Wallet)</div>
+      <div class="stat-val" id="val-balance">10,000.00</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">เดิมพัน (Bet)</div>
+      <div class="stat-val" id="val-bet">2.00</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">ชนะ (Win)</div>
+      <div class="stat-val" id="val-win">0.00</div>
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <button class="ctrl-btn" id="btn-turbo">⚡<span>TURBO</span></button>
+    <button class="ctrl-btn" id="btn-minus">-</button>
+    <button id="btn-spin">↻</button>
+    <button class="ctrl-btn" id="btn-plus">+</button>
+    <button class="ctrl-btn" id="btn-auto">▶<span>AUTO</span></button>
+  </div>
+
+  <!-- Feature Buy Modal -->
+  <div class="modal-overlay" id="modal-buy">
+    <div class="modal-card">
+      <h2 class="modal-title">ซื้อฟีเจอร์ฟรีสปิน</h2>
+      <p>เริ่มต้น 15 ฟรีสปินทันที! ตัวคูณทั้งหมดจะสะสมต่อเนื่องจนจบโหมด</p>
+      <div style="font-size: 24px; font-weight: bold; color: #00e676; margin: 10px 0;">
+        ราคา: <span id="modal-buy-price">150.00</span>
+      </div>
+      <button class="modal-btn cancel" id="btn-buy-cancel">ยกเลิก</button>
+      <button class="modal-btn" id="btn-buy-confirm">เริ่มเลย!</button>
+    </div>
+  </div>
+
+  <!-- Free Spins Intro / Outro Modal -->
+  <div class="modal-overlay" id="modal-fs">
+    <div class="modal-card">
+      <img src="EN/Promotion Pack/Characters/pinata-wins_character3.png"
+           onerror="this.style.display='none'" style="height:90px; object-fit:contain; margin-bottom:6px;" alt="">
+      <h2 class="modal-title" id="fs-modal-title">ยินดีด้วย!</h2>
+      <p id="fs-modal-desc" style="font-size: 18px;">คุณได้รับ 15 ฟรีสปิน!</p>
+      <button class="modal-btn" id="btn-fs-start">ตกลง</button>
+    </div>
+  </div>
+
+  <!-- Paytable Modal -->
+  <div class="modal-overlay" id="modal-pt">
+    <div class="modal-card" style="max-width: 400px;">
+      <h2 class="modal-title" style="font-size: 22px;">ตารางการจ่ายเงิน (20 Lines)</h2>
+      <p style="font-size: 11px; color: #ddd; margin: 0;">*กรอบทองในรีล 2,3,4 เมื่อชนะจะเปลี่ยนเป็น Wild และเก็บตัวคูณ (x2 - x100)</p>
+      <div class="paytable-grid" id="pt-list"></div>
+      <button class="modal-btn" id="btn-pt-close" style="padding: 6px 20px; font-size: 15px;">ปิด</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ASSET_BASE = 'EN/Promotion Pack/Symbols/';
+const GOLD_FRAME_IMG = ASSET_BASE + 'pinata-wins_symbol_s_frame.png';
+
+const SYMBOLS = {
+  SKULL:   { id: 'SKULL',   name: 'หัวกะโหลก', img: ASSET_BASE + 'pinata-wins_symbol_h5_skull.png', emoji: '💀', payouts: { 3: 50, 4: 250, 5: 1000 }, weight: 4 },
+  HAT:     { id: 'HAT',     name: 'หมวกเม็กซิกัน', img: ASSET_BASE + 'pinata-wins_symbol_h4_sombrero.png', emoji: '👒', payouts: { 3: 20, 4: 100, 5: 400 }, weight: 6 },
+  MARACAS: { id: 'MARACAS', name: 'มาราคัส', img: ASSET_BASE + 'pinata-wins_symbol_h3_maracas.png', emoji: '🪇', payouts: { 3: 15, 4: 50, 5: 200 }, weight: 8 },
+  TACO:    { id: 'TACO',    name: 'ทาโก้', img: ASSET_BASE + 'pinata-wins_symbol_h2_taco.png', emoji: '🌮', payouts: { 3: 10, 4: 40, 5: 150 }, weight: 10 },
+  CHILI:   { id: 'CHILI',   name: 'พริกแดง', img: ASSET_BASE + 'pinata-wins_symbol_h1_chilli.png', emoji: '🌶️', payouts: { 3: 5, 4: 20, 5: 100 }, weight: 12 },
+  A:       { id: 'A',       name: 'A', img: ASSET_BASE + 'pinata-wins_symbol_l4_a.png', isCard: true, payouts: { 3: 2, 4: 10, 5: 50 }, weight: 15 },
+  K:       { id: 'K',       name: 'K', img: ASSET_BASE + 'pinata-wins_symbol_l3_k.png', isCard: true, payouts: { 3: 2, 4: 10, 5: 50 }, weight: 15 },
+  Q:       { id: 'Q',       name: 'Q', img: ASSET_BASE + 'pinata-wins_symbol_l2_q.png', isCard: true, payouts: { 3: 2, 4: 10, 5: 50 }, weight: 16 },
+  J:       { id: 'J',       name: 'J', img: ASSET_BASE + 'pinata-wins_symbol_l1_j.png', isCard: true, payouts: { 3: 2, 4: 10, 5: 50 }, weight: 16 },
+  WILD:    { id: 'WILD',    name: 'Wild', img: ASSET_BASE + 'pinata-wins_symbol_s_wild.png', emoji: '💃', isSpecial: true, weight: 2 },
+  SCATTER: { id: 'SCATTER', name: 'Scatter', img: ASSET_BASE + 'pinata-wins_symbol_s_scatter.png', emoji: '🌟', isSpecial: true, weight: 3 }
+};
+
+const PAYLINES = [
+  [1,1,1,1,1], [0,0,0,0,0], [2,2,2,2,2], [0,1,2,1,0], [2,1,0,1,2],
+  [0,0,1,0,0], [2,2,1,2,2], [1,2,2,2,1], [1,0,0,0,1], [0,1,1,1,0],
+  [2,1,1,1,2], [1,0,1,0,1], [1,2,1,2,1], [0,1,0,1,0], [2,1,2,1,2],
+  [1,1,0,1,1], [1,1,2,1,1], [0,0,1,2,2], [2,2,1,0,0], [0,2,0,2,0]
+];
+
+const MULTIPLIER_POOL = [2, 2, 2, 3, 3, 5, 5, 8, 10, 15, 20, 25, 50, 80, 100];
+const BET_STEPS = [0.20, 0.60, 1.00, 2.00, 6.00, 10.00, 20.00, 50.00, 100.00];
+const FEATURE_BUY_MULT = 75;
+
+let state = {
+  balance: 10000.00,
+  betIndex: 3,
+  isSpinning: false,
+  turbo: false,
+  autoSpin: false,
+  freeSpins: 0,
+  isFreeSpinMode: false,
+  collectedMult: 0,
+  spinTotalBaseWin: 0,
+  fsTotalWin: 0,
+  grid: []
+};
+
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playTone(freq, type = 'sine', duration = 0.15, vol = 0.1) {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+  gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + duration);
+}
+
+function getBet() { return BET_STEPS[state.betIndex]; }
+function sleep(ms) { return new Promise(r => setTimeout(r, state.turbo ? ms * 0.45 : ms)); }
+
+function createSymbolElement(sym) {
+  const img = document.createElement('img');
+  img.className = 'sym-img';
+  img.src = sym.img;
+  img.alt = sym.name;
+  img.onerror = function () {
+    this.remove();
+    const fb = document.createElement('div');
+    if (sym.isCard) {
+      fb.className = `symbol-card sym-${sym.id}`;
+      fb.textContent = sym.id;
+    } else {
+      fb.className = 'symbol-emoji';
+      fb.textContent = sym.emoji;
+    }
+    this.parentElement && this.parentElement.prepend(fb);
+  };
+  return img;
+}
+
+function randomSymbol(col) {
+  let pool = [];
+  for (let key in SYMBOLS) {
+    if (key === 'SCATTER' && state.grid[col] && state.grid[col].some(c => c && c.id === 'SCATTER')) continue;
+    for (let i = 0; i < SYMBOLS[key].weight; i++) pool.push(key);
+  }
+  const chosenKey = pool[Math.floor(Math.random() * pool.length)];
+  let isGold = false;
+  let mult = 0;
+
+  if ((col === 1 || col === 2 || col === 3) && chosenKey !== 'WILD' && chosenKey !== 'SCATTER') {
+    if (Math.random() < 0.22) {
+      isGold = true;
+      mult = MULTIPLIER_POOL[Math.floor(Math.random() * MULTIPLIER_POOL.length)];
+    }
+  }
+  return { id: chosenKey, isGold, mult };
+}
+
+function initGrid() {
+  state.grid = Array.from({ length: 5 }, () => Array(3).fill(null));
+  for (let c = 0; c < 5; c++) {
+    for (let r = 0; r < 3; r++) {
+      state.grid[c][r] = randomSymbol(c);
+    }
+  }
+  renderGrid();
+}
+
+function renderGrid(winCoords = new Set(), explodeCoords = new Set()) {
+  const gridEl = document.getElementById('grid');
+  gridEl.innerHTML = '';
+
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 5; c++) {
+      const cellData = state.grid[c][r];
+      const sym = SYMBOLS[cellData.id];
+      const key = `${c},${r}`;
+
+      const cellEl = document.createElement('div');
+      cellEl.className = 'cell';
+      if (cellData.isGold) cellEl.classList.add('gold-frame');
+      if (winCoords.has(key)) cellEl.classList.add('win-highlight');
+      if (explodeCoords.has(key)) cellEl.classList.add('explode');
+
+      cellEl.appendChild(createSymbolElement(sym));
+
+      if (cellData.isGold) {
+        const frameImg = document.createElement('img');
+        frameImg.className = 'gold-overlay-img';
+        frameImg.src = GOLD_FRAME_IMG;
+        frameImg.onerror = function () { this.remove(); };
+        cellEl.appendChild(frameImg);
+      }
+
+      if (cellData.isGold && cellData.mult > 0) {
+        const multEl = document.createElement('div');
+        multEl.className = 'cell-mult';
+        multEl.textContent = `x${cellData.mult}`;
+        cellEl.appendChild(multEl);
+      }
+
+      gridEl.appendChild(cellEl);
+    }
+  }
+}
+
+function updateUI() {
+  const bet = getBet();
+  document.getElementById('val-balance').textContent = state.balance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  document.getElementById('val-bet').textContent = bet.toFixed(2);
+  document.getElementById('buy-cost').textContent = (bet * FEATURE_BUY_MULT).toFixed(2);
+  document.getElementById('modal-buy-price').textContent = (bet * FEATURE_BUY_MULT).toFixed(2);
+
+  const badge = document.getElementById('total-mult-badge');
+  badge.textContent = state.collectedMult > 0 ? `x${state.collectedMult}` : 'x1';
+
+  const fsBanner = document.getElementById('fs-banner');
+  const pinataImg = document.getElementById('pinata-img');
+  if (state.isFreeSpinMode) {
+    fsBanner.style.display = 'block';
+    document.getElementById('fs-count').textContent = state.freeSpins;
+    pinataImg.src = 'EN/Promotion Pack/Characters/pinata-wins_character3.png';
+  } else {
+    fsBanner.style.display = 'none';
+    pinataImg.src = 'EN/Promotion Pack/Characters/pinata-wins_character2.png';
+  }
+
+  const disabled = state.isSpinning || state.isFreeSpinMode;
+  document.getElementById('btn-spin').disabled = state.isSpinning;
+  document.getElementById('btn-buy-feature').disabled = disabled;
+  document.getElementById('btn-minus').disabled = disabled;
+  document.getElementById('btn-plus').disabled = disabled;
+}
+
+function popMultiplierBadge() {
+  const badge = document.getElementById('total-mult-badge');
+  badge.classList.add('pop');
+  playTone(660, 'triangle', 0.25, 0.15);
+  setTimeout(() => badge.classList.remove('pop'), 250);
+}
+
+function evaluateLines() {
+  const bet = getBet();
+  const betScale = bet / 20;
+  let roundBaseWin = 0;
+  let winningCells = new Set();
+
+  PAYLINES.forEach((line) => {
+    let firstSymId = null;
+    let matchCount = 0;
+    let lineCoords = [];
+
+    for (let c = 0; c < 5; c++) {
+      const r = line[c];
+      const cell = state.grid[c][r];
+      if (cell.id === 'SCATTER') break;
+
+      if (firstSymId === null) {
+        if (cell.id !== 'WILD') firstSymId = cell.id;
+        matchCount++;
+        lineCoords.push(`${c},${r}`);
+      } else {
+        if (cell.id === firstSymId || cell.id === 'WILD') {
+          matchCount++;
+          lineCoords.push(`${c},${r}`);
+        } else {
+          break;
+        }
+      }
+    }
+
+    if (firstSymId === null && matchCount >= 3) firstSymId = 'SKULL';
+
+    if (firstSymId && matchCount >= 3) {
+      const payoutVal = SYMBOLS[firstSymId].payouts[matchCount] || 0;
+      if (payoutVal > 0) {
+        roundBaseWin += payoutVal * betScale;
+        lineCoords.forEach(coord => winningCells.add(coord));
+      }
+    }
+  });
+
+  return { roundBaseWin, winningCells };
+}
+
+async function handleCascade() {
+  while (true) {
+    const { roundBaseWin, winningCells } = evaluateLines();
+    if (roundBaseWin <= 0) break;
+
+    state.spinTotalBaseWin += roundBaseWin;
+    const currentWinDisplay = state.isFreeSpinMode ? state.fsTotalWin + state.spinTotalBaseWin : state.spinTotalBaseWin;
+    document.getElementById('val-win').textContent = currentWinDisplay.toFixed(2);
+    document.getElementById('ticker').textContent = `ชนะคอมโบ +${roundBaseWin.toFixed(2)}!`;
+
+    playTone(523.25, 'sine', 0.2, 0.12);
+    renderGrid(winningCells);
+    await sleep(650);
+
+    let gainedMult = 0;
+    let explodeCells = new Set();
+
+    winningCells.forEach(coord => {
+      const [c, r] = coord.split(',').map(Number);
+      const cell = state.grid[c][r];
+      if (cell.isGold) {
+        gainedMult += cell.mult;
+        state.grid[c][r] = { id: 'WILD', isGold: false, mult: 0 };
+      } else {
+        explodeCells.add(coord);
+      }
+    });
+
+    if (gainedMult > 0) {
+      state.collectedMult += gainedMult;
+      updateUI();
+      popMultiplierBadge();
+      document.getElementById('ticker').textContent = `เก็บตัวคูณ +x${gainedMult}! (รวม x${state.collectedMult})`;
+    }
+
+    renderGrid(new Set(), explodeCells);
+    playTone(300, 'sawtooth', 0.15, 0.08);
+    await sleep(350);
+
+    for (let c = 0; c < 5; c++) {
+      let remaining = [];
+      for (let r = 2; r >= 0; r--) {
+        if (!explodeCells.has(`${c},${r}`)) {
+          remaining.push(state.grid[c][r]);
+        }
+      }
+      while (remaining.length < 3) {
+        remaining.push(randomSymbol(c));
+      }
+      for (let r = 2, idx = 0; r >= 0; r--, idx++) {
+        state.grid[c][r] = remaining[idx];
+      }
+    }
+
+    renderGrid();
+    await sleep(400);
+  }
+}
+
+function countScatters() {
+  let count = 0;
+  for (let c = 0; c < 5; c++) {
+    for (let r = 0; r < 3; r++) {
+      if (state.grid[c][r].id === 'SCATTER') count++;
+    }
+  }
+  return count;
+}
+
+async function executeSpin(forceScatters = false) {
+  if (state.isSpinning) return;
+  const bet = getBet();
+
+  if (!state.isFreeSpinMode) {
+    if (state.balance < bet) {
+      document.getElementById('ticker').textContent = 'ยอดเครดิตไม่เพียงพอ!';
+      state.autoSpin = false;
+      document.getElementById('btn-auto').classList.remove('active');
+      return;
+    }
+    state.balance -= bet;
+    state.collectedMult = 0;
+    document.getElementById('val-win').textContent = '0.00';
+  } else {
+    state.freeSpins--;
+  }
+
+  state.isSpinning = true;
+  state.spinTotalBaseWin = 0;
+  updateUI();
+  document.getElementById('ticker').textContent = 'กำลังหมุน... ขอให้โชคดี!';
+  playTone(220, 'triangle', 0.1, 0.08);
+
+  for (let step = 0; step < (state.turbo ? 3 : 6); step++) {
+    for (let c = 0; c < 5; c++) {
+      for (let r = 0; r < 3; r++) {
+        state.grid[c][r] = randomSymbol(c);
+      }
+    }
+    renderGrid();
+    await sleep(75);
+  }
+
+  if (forceScatters) {
+    state.grid[0][1] = { id: 'SCATTER', isGold: false, mult: 0 };
+    state.grid[2][1] = { id: 'SCATTER', isGold: false, mult: 0 };
+    state.grid[4][1] = { id: 'SCATTER', isGold: false, mult: 0 };
+    renderGrid();
+  }
+
+  await handleCascade();
+
+  const activeMult = state.collectedMult > 0 ? state.collectedMult : 1;
+  let finalSpinWin = state.spinTotalBaseWin * activeMult;
+  const maxWinCap = bet * 5000;
+  if (finalSpinWin > maxWinCap) finalSpinWin = maxWinCap;
+
+  if (finalSpinWin > 0) {
+    if (state.isFreeSpinMode) {
+      state.fsTotalWin += finalSpinWin;
+      document.getElementById('val-win').textContent = state.fsTotalWin.toFixed(2);
+    } else {
+      state.balance += finalSpinWin;
+      document.getElementById('val-win').textContent = finalSpinWin.toFixed(2);
+    }
+
+    if (activeMult > 1) {
+      document.getElementById('ticker').textContent = `ตัวคูณ x${activeMult}! ชนะรวม ${finalSpinWin.toFixed(2)}!`;
+      playTone(880, 'sine', 0.4, 0.18);
+    } else {
+      document.getElementById('ticker').textContent = `ชนะรางวัล ${finalSpinWin.toFixed(2)}!`;
+    }
+  } else {
+    document.getElementById('ticker').textContent = 'ชนะสูงสุดถึง x5000!';
+  }
+
+  const scatters = countScatters();
+  if (scatters >= 3) {
+    const awarded = 15 + (scatters - 3) * 2;
+    playTone(784, 'square', 0.5, 0.15);
+    if (!state.isFreeSpinMode) {
+      state.isFreeSpinMode = true;
+      state.freeSpins = awarded;
+      state.fsTotalWin = 0;
+      state.collectedMult = 0;
+      state.isSpinning = false;
+      updateUI();
+      showFreeSpinModal('เข้าสู่โหมดฟรีสปิน!', `คุณได้รับ ${awarded} ฟรีสปิน! ตัวคูณจะสะสมต่อเนื่องไม่รีเซ็ต`);
+      return;
+    } else {
+      state.freeSpins += awarded;
+      document.getElementById('ticker').textContent = `รีทริกเกอร์! รับเพิ่ม +${awarded} ฟรีสปิน!`;
+      await sleep(1000);
+    }
+  }
+
+  state.isSpinning = false;
+  updateUI();
+
+  if (state.isFreeSpinMode) {
+    if (state.freeSpins > 0) {
+      await sleep(800);
+      executeSpin();
+    } else {
+      state.isFreeSpinMode = false;
+      state.balance += state.fsTotalWin;
+      const totalWon = state.fsTotalWin;
+      state.collectedMult = 0;
+      updateUI();
+      showFreeSpinModal('จบโหมดฟรีสปิน!', `รางวัลรวมทั้งหมด: ${totalWon.toFixed(2)}`);
+    }
+  } else if (state.autoSpin) {
+    await sleep(600);
+    if (state.autoSpin) executeSpin();
+  }
+}
+
+document.getElementById('btn-start-game').onclick = () => {
+  document.getElementById('splash-screen').classList.add('fade-out');
+};
+
+function showFreeSpinModal(title, desc) {
+  document.getElementById('fs-modal-title').textContent = title;
+  document.getElementById('fs-modal-desc').textContent = desc;
+  document.getElementById('modal-fs').style.display = 'flex';
+}
+
+document.getElementById('btn-fs-start').onclick = () => {
+  document.getElementById('modal-fs').style.display = 'none';
+  if (state.isFreeSpinMode && state.freeSpins > 0) {
+    executeSpin();
+  } else if (state.autoSpin) {
+    executeSpin();
+  }
+};
+
+document.getElementById('btn-spin').onclick = () => executeSpin();
+
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' && !state.isSpinning && document.getElementById('modal-fs').style.display !== 'flex') {
+    e.preventDefault();
+    executeSpin();
+  }
+});
+
+document.getElementById('btn-minus').onclick = () => {
+  if (state.betIndex > 0) { state.betIndex--; updateUI(); }
+};
+document.getElementById('btn-plus').onclick = () => {
+  if (state.betIndex < BET_STEPS.length - 1) { state.betIndex++; updateUI(); }
+};
+
+document.getElementById('btn-turbo').onclick = function() {
+  state.turbo = !state.turbo;
+  this.classList.toggle('active', state.turbo);
+};
+
+document.getElementById('btn-auto').onclick = function() {
+  state.autoSpin = !state.autoSpin;
+  this.classList.toggle('active', state.autoSpin);
+  if (state.autoSpin && !state.isSpinning) executeSpin();
+};
+
+document.getElementById('btn-buy-feature').onclick = () => {
+  document.getElementById('modal-buy').style.display = 'flex';
+};
+document.getElementById('btn-buy-cancel').onclick = () => {
+  document.getElementById('modal-buy').style.display = 'none';
+};
+document.getElementById('btn-buy-confirm').onclick = () => {
+  const cost = getBet() * FEATURE_BUY_MULT;
+  if (state.balance < cost) {
+    alert('เครดิตไม่เพียงพอสำหรับซื้อฟีเจอร์!');
+    document.getElementById('modal-buy').style.display = 'none';
+    return;
+  }
+  state.balance -= cost;
+  document.getElementById('modal-buy').style.display = 'none';
+  updateUI();
+  executeSpin(true);
+};
+
+document.getElementById('btn-paytable').onclick = () => {
+  const list = document.getElementById('pt-list');
+  list.innerHTML = '';
+  Object.values(SYMBOLS).forEach(s => {
+    if (s.isSpecial) return;
+    const div = document.createElement('div');
+    div.className = 'pt-item';
+    div.innerHTML = `
+      <img src="${s.img}" onerror="this.style.display='none'" style="width:28px; height:28px; object-fit:contain;">
+      <div>
+        <b>5:</b> ${s.payouts[5]}<br>
+        <b>4:</b> ${s.payouts[4]} | <b>3:</b> ${s.payouts[3]}
+      </div>
+    `;
+    list.appendChild(div);
+  });
+  document.getElementById('modal-pt').style.display = 'flex';
+};
+document.getElementById('btn-pt-close').onclick = () => {
+  document.getElementById('modal-pt').style.display = 'none';
+};
+
+initGrid();
+updateUI();
+</script>
+</body>
+</html>
